@@ -36,10 +36,8 @@
   .prow .ct b { color: #00897b; font-weight: 700; }
   .toggle { color: #0d47a1; font-weight: 600; font-size: 13.5px; cursor: pointer; user-select: none; }
   label { display: block; font-size: 12.5px; font-weight: 600; color: #41546a; margin: 12px 0 5px; }
-  label:first-of-type { margin-top: 2px; }
-  input[type="text"], select { width: 100%; padding: 12px 13px; border: 1.5px solid #ccd9e6; border-radius: 11px; font-size: 15px; font-family: inherit; background: #fbfdff; color: #1d2b3a; }
-  input[type="text"]:focus, select:focus { outline: none; border-color: #0d47a1; background: #fff; box-shadow: 0 0 0 3px rgba(13,71,161,.12); }
-  #f-pend { font-size: 16.5px; padding: 15px; border-radius: 13px; border-color: #0d47a1; border-width: 2px; }
+  select { width: 100%; padding: 12px 13px; border: 1.5px solid #ccd9e6; border-radius: 11px; font-size: 15px; font-family: inherit; background: #fbfdff; color: #1d2b3a; }
+  select:focus { outline: none; border-color: #0d47a1; background: #fff; box-shadow: 0 0 0 3px rgba(13,71,161,.12); }
   .pendlabel { font-size: 14px; color: #0d47a1; margin-top: 2px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
   @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
@@ -68,11 +66,11 @@
   .qchip { display: inline-block; background: #f2f6fb; border: 1px solid #e0e9f2; border-radius: 7px; padding: 2.5px 8px; margin: 2.5px 3px 0 0; font-size: 12px; }
   .more { color: #0d47a1; font-weight: 600; cursor: pointer; font-size: 13px; display: inline-block; margin-top: 6px; }
   #loadmore { width: 100%; margin: 4px 0 8px; }
-  .hidden { display: none; }
+  .hidden { display: none !important; }
   .empty { text-align: center; color: #60758c; font-size: 14.5px; padding: 26px 10px; background: #fff; border-radius: 16px; }
   .empty button { margin-top: 14px; background: #0d47a1; color: #fff; padding: 10px 22px; }
   footer { text-align: center; font-size: 12.5px; color: #8296ab; padding: 10px 0 6px; }
-  .modal-bg { position: fixed; inset: 0; background: rgba(13,30,50,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(13,30,50,.55); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
   @media (min-width: 640px) { .modal-bg { align-items: center; } }
   .modal { background: #fff; border-radius: 18px 18px 0 0; max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px; }
   @media (min-width: 640px) { .modal { border-radius: 18px; } }
@@ -81,6 +79,23 @@
   .modal .row { font-size: 13.5px; margin-top: 9px; color: #33475e; }
   .modal .row b { color: #41546a; display: inline-block; min-width: 118px; }
   .modal .close { float: right; background: #e8edf3; color: #33475e; border-radius: 50%; width: 34px; height: 34px; padding: 0; font-size: 16px; }
+  .dd { position: relative; }
+  .ddbtn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 13px; border: 1.5px solid #ccd9e6; border-radius: 11px; font-size: 15px; font-weight: 500; background: #fbfdff; color: #1d2b3a; text-align: left; }
+  .ddbtn .val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ddbtn .arr { color: #0d47a1; font-size: 13px; flex: 0 0 auto; }
+  .ddbtn.big { font-size: 16.5px; padding: 15px; border-radius: 13px; border-color: #0d47a1; border-width: 2px; }
+  .ddbtn.has { background: #eef4fc; border-color: #0d47a1; font-weight: 600; }
+  .ddpanel { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1.5px solid #ccd9e6; border-radius: 12px; box-shadow: 0 12px 32px rgba(13,71,161,.20); z-index: 50; overflow: hidden; }
+  .ddsearch { width: 100%; padding: 12px 13px; border: 0; border-bottom: 1.5px solid #e3ebf3; font-size: 15px; font-family: inherit; }
+  .ddsearch:focus { outline: none; background: #f7fafd; }
+  .ddlist { max-height: 290px; overflow-y: auto; }
+  .dditem { padding: 11px 13px; font-size: 14.5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #eef3f8; }
+  .dditem:last-child { border-bottom: 0; }
+  .dditem:hover, .dditem:active { background: #eef3fa; }
+  .dditem.sel { background: #e3edfa; font-weight: 600; }
+  .dditem.clear { color: #0d47a1; font-weight: 600; }
+  .dditem .cnt { color: #00897b; font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  .ddnote { padding: 10px 13px; font-size: 12.5px; color: #60758c; background: #f7fafd; }
 </style>
 </head>
 <body>
@@ -102,16 +117,26 @@
 
   <div class="card">
     <h2>Cari Formasi</h2>
-    <div class="sub">Mulai dari pendidikanmu — satu pilihan saja langsung menampilkan semua formasi yang cocok. Filter lain boleh ditambahkan untuk mempersempit hasil.</div>
-    <label class="pendlabel" for="f-pend">Cari berdasarkan pendidikanmu</label>
-    <input type="text" id="f-pend" list="pendlist" placeholder="cth: FARMASI, S-1 PERTANIAN, D-III KEPERAWATAN…" autocomplete="off">
-    <datalist id="pendlist"></datalist>
+    <div class="sub">Cukup klik dan pilih — tidak perlu mengetik. Mulai dari pendidikanmu, satu pilihan saja langsung menampilkan semua formasi yang cocok. Filter lain boleh ditambahkan untuk mempersempit hasil.</div>
+    <label class="pendlabel">Cari berdasarkan pendidikanmu</label>
+    <div class="dd" id="dd-pend">
+      <button type="button" class="ddbtn big" id="dd-pend-btn"><span class="val" id="dd-pend-val">Semua pendidikan</span><span class="arr">▾</span></button>
+      <div class="ddpanel hidden" id="dd-pend-panel">
+        <input class="ddsearch" id="dd-pend-search" placeholder="Cari pendidikan…" autocomplete="off">
+        <div class="ddlist" id="dd-pend-list"></div>
+      </div>
+    </div>
     <div class="chips" id="popchips"></div>
     <div class="grid2">
       <div>
-        <label for="f-jabatan">Pilih Jabatan</label>
-        <input type="text" id="f-jabatan" list="jablist" placeholder="Semua jabatan" autocomplete="off">
-        <datalist id="jablist"></datalist>
+        <label>Pilih Jabatan</label>
+        <div class="dd" id="dd-jab">
+          <button type="button" class="ddbtn" id="dd-jab-btn"><span class="val" id="dd-jab-val">Semua jabatan</span><span class="arr">▾</span></button>
+          <div class="ddpanel hidden" id="dd-jab-panel">
+            <input class="ddsearch" id="dd-jab-search" placeholder="Cari jabatan…" autocomplete="off">
+            <div class="ddlist" id="dd-jab-list"></div>
+          </div>
+        </div>
       </div>
       <div>
         <label for="f-instansi">Instansi</label>
@@ -160,18 +185,63 @@
 </div>
 <div id="modal-root"></div>
 <script>
-let D = null, filtered = [], shown = 0, timer = null;
-const PAGE = 50;
+let D = null, filtered = [], shown = 0;
+const PAGE = 50, MAXLIST = 150;
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("id-ID");
 const pct = (a, b) => (b ? Math.round(a / b * 1000) / 10 : 0);
+const sel = { pend: "", jab: "" };
 
 fetch("meta.json").then(r => r.json()).then(m => Promise.all([Array.from({length: m.dictParts}, (_, i) => fetch("dict-" + i + ".json").then(r => r.json())), Array.from({length: m.parts}, (_, i) => fetch("part-" + i + ".json").then(r => r.json()))].reduce((a, b) => a.concat(b), [])).then(ps => { const d = m; d.pendidikan = ps.slice(0, m.dictParts).flat(); d.records = ps.slice(m.dictParts).flat(); return d; })).then(init);
+
+function makeDropdown(prefix, options, allLabel, onPick) {
+  const btn = $(prefix + "-btn"), val = $(prefix + "-val"), panel = $(prefix + "-panel"),
+        search = $(prefix + "-search"), list = $(prefix + "-list");
+  let current = "";
+  function render() {
+    const q = search.value.trim().toUpperCase();
+    const match = q ? options.filter(o => o.text.toUpperCase().includes(q)) : options;
+    const slice = match.slice(0, MAXLIST);
+    let html = '<div class="dditem clear" data-v="">' + allLabel + "</div>";
+    html += slice.map(o => '<div class="dditem' + (o.text === current ? " sel" : "") + '" data-v="' + o.text.replace(/"/g, "&quot;") + '"><span>' + o.text + '</span><span class="cnt">' + fmt(o.count) + " formasi</span></div>").join("");
+    if (match.length > MAXLIST) html += '<div class="ddnote">Menampilkan ' + MAXLIST + " dari " + fmt(match.length) + " pilihan — pakai kotak cari di atas untuk mempersempit daftar.</div>";
+    if (!slice.length) html += '<div class="ddnote">Tidak ada pilihan yang cocok.</div>';
+    list.innerHTML = html;
+  }
+  function open() {
+    document.querySelectorAll(".ddpanel").forEach(p => { if (p !== panel) p.classList.add("hidden"); });
+    panel.classList.remove("hidden");
+    render();
+  }
+  function close() { panel.classList.add("hidden"); }
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    panel.classList.contains("hidden") ? open() : close();
+  });
+  panel.addEventListener("click", e => e.stopPropagation());
+  search.addEventListener("input", render);
+  list.addEventListener("click", e => {
+    const it = e.target.closest(".dditem");
+    if (!it) return;
+    set(it.dataset.v);
+    close();
+    onPick();
+  });
+  function set(v) {
+    current = v;
+    val.textContent = v || allLabel;
+    btn.classList.toggle("has", !!v);
+    search.value = "";
+  }
+  return { set, get: () => current, close };
+}
+
+let ddPend = null, ddJab = null;
 
 function init(d) {
   D = d;
   const p = pct(d.total_formasi, d.total_target);
-  $("subtitle").textContent = "Data per " + d.updated + " — ketik jurusanmu, langsung ketemu formasinya.";
+  $("subtitle").textContent = "Data per " + d.updated + " — klik pendidikanmu, langsung ketemu formasinya.";
   $("st-formasi").textContent = fmt(d.total_formasi);
   $("st-persen").textContent = String(p).replace(".", ",") + "%";
   $("st-kebutuhan").textContent = fmt(d.total_kebutuhan);
@@ -191,19 +261,22 @@ function init(d) {
   $("f-prov").innerHTML = '<option value="">Seluruh Indonesia</option>' + prov.map(x => "<option>" + x + "</option>").join("");
   const jen = [...new Set(d.records.map(r => r[3]))].sort();
   $("f-jenis").innerHTML = '<option value="">Semua jenis</option>' + jen.map(x => "<option>" + x + "</option>").join("");
-  $("pendlist").innerHTML = d.pendidikan.map(x => "<option value=\"" + x.replace(/"/g, "&quot;") + "\">").join("");
-  $("jablist").innerHTML = d.jabatan.map(x => "<option value=\"" + x.replace(/"/g, "&quot;") + "\">").join("");
   fillKab();
 
-  const freq = new Array(d.pendidikan.length).fill(0);
-  d.records.forEach(r => r[5].forEach(q => freq[q]++));
-  const top = freq.map((c, i) => [c, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 7);
-  $("popchips").innerHTML = top.map(x => '<span class="chip" data-pend="' + d.pendidikan[x[1]].replace(/"/g, "&quot;") + '">' + d.pendidikan[x[1]] + "</span>").join("") +
+  const freqP = new Array(d.pendidikan.length).fill(0);
+  const freqJ = new Array(d.jabatan.length).fill(0);
+  d.records.forEach(r => { r[5].forEach(q => freqP[q]++); freqJ[r[0]]++; });
+  const pendOpts = d.pendidikan.map((t, i) => ({ text: t, count: freqP[i] })).filter(o => o.count > 0).sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
+  const jabOpts = d.jabatan.map((t, i) => ({ text: t, count: freqJ[i] })).filter(o => o.count > 0).sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
+  ddPend = makeDropdown("dd-pend", pendOpts, "Semua pendidikan", applyFilter);
+  ddJab = makeDropdown("dd-jab", jabOpts, "Semua jabatan", applyFilter);
+
+  $("popchips").innerHTML = pendOpts.slice(0, 7).map(o => '<span class="chip" data-pend="' + o.text.replace(/"/g, "&quot;") + '">' + o.text + "</span>").join("") +
     '<span class="chip" data-prov="Sulawesi Tengah">Sulawesi Tengah</span>';
 
   const u = new URLSearchParams(location.search);
-  if (u.get("pendidikan")) $("f-pend").value = u.get("pendidikan");
-  if (u.get("jabatan")) $("f-jabatan").value = u.get("jabatan");
+  if (u.get("pendidikan") && d.pendidikan.includes(u.get("pendidikan"))) { ddPend.set(u.get("pendidikan")); sel.pend = u.get("pendidikan"); }
+  if (u.get("jabatan") && d.jabatan.includes(u.get("jabatan"))) { ddJab.set(u.get("jabatan")); sel.jab = u.get("jabatan"); }
   if (u.get("instansi")) $("f-instansi").value = u.get("instansi");
   if (u.get("provinsi")) { $("f-prov").value = u.get("provinsi"); fillKab(); }
   if (u.get("kabupaten")) $("f-kab").value = u.get("kabupaten");
@@ -223,8 +296,8 @@ function fillKab() {
 
 function activeFilters() {
   return [
-    { key: "pend", label: "Pendidikan", value: $("f-pend").value.trim() },
-    { key: "jab", label: "Jabatan", value: $("f-jabatan").value.trim() },
+    { key: "pend", label: "Pendidikan", value: sel.pend },
+    { key: "jab", label: "Jabatan", value: sel.jab },
     { key: "ins", label: "Instansi", value: $("f-instansi").value },
     { key: "prv", label: "Provinsi", value: $("f-prov").value },
     { key: "kab", label: "Kabupaten/Kota", value: $("f-kab").value },
@@ -233,15 +306,13 @@ function activeFilters() {
 }
 
 function renderFchips() {
-  const af = activeFilters();
-  $("fchips").innerHTML = af.map(f => '<span class="fchip">' + f.label + ": " + f.value + '<span class="x" data-clear="' + f.key + '">×</span></span>').join("");
+  $("fchips").innerHTML = activeFilters().map(f => '<span class="fchip">' + f.label + ": " + f.value + '<span class="x" data-clear="' + f.key + '">×</span></span>').join("");
 }
 
 function syncURL() {
   const u = new URLSearchParams();
-  const pen = $("f-pend").value.trim(), jab = $("f-jabatan").value.trim();
-  if (pen) u.set("pendidikan", pen);
-  if (jab) u.set("jabatan", jab);
+  if (sel.pend) u.set("pendidikan", sel.pend);
+  if (sel.jab) u.set("jabatan", sel.jab);
   if ($("f-instansi").value) u.set("instansi", $("f-instansi").value);
   if ($("f-prov").value) u.set("provinsi", $("f-prov").value);
   if ($("f-kab").value) u.set("kabupaten", $("f-kab").value);
@@ -251,15 +322,18 @@ function syncURL() {
 }
 
 function applyFilter() {
-  const pen = $("f-pend").value.trim().toUpperCase();
-  const jab = $("f-jabatan").value.trim().toLowerCase();
+  if (ddPend) sel.pend = ddPend.get();
+  if (ddJab) sel.jab = ddJab.get();
+  const pen = sel.pend, jab = sel.jab;
   const ins = $("f-instansi").value;
   const jen = $("f-jenis").value;
   const prv = $("f-prov").value;
   const kab = $("f-kab").value;
+  const penIdx = pen ? D.pendidikan.indexOf(pen) : -1;
+  const jabIdx = jab ? D.jabatan.indexOf(jab) : -1;
   filtered = D.records.filter(r => {
-    if (pen && !r[5].some(x => D.pendidikan[x].includes(pen))) return false;
-    if (jab && !D.jabatan[r[0]].toLowerCase().includes(jab)) return false;
+    if (penIdx >= 0 && !r[5].includes(penIdx)) return false;
+    if (jabIdx >= 0 && r[0] !== jabIdx) return false;
     if (ins && r[1] !== ins) return false;
     if (jen && r[3] !== jen) return false;
     if (prv && r[8] !== prv) return false;
@@ -275,7 +349,7 @@ function applyFilter() {
   shown = 0;
   $("results").innerHTML = "";
   if (!filtered.length) {
-    $("results").innerHTML = '<div class="empty">Belum ditemukan formasi yang sesuai dengan kombinasi filter ini. Coba hapus salah satu filter atau gunakan kata kunci pendidikan yang lebih umum.<br><button id="btn-reset2">Reset filter</button></div>';
+    $("results").innerHTML = '<div class="empty">Belum ditemukan formasi yang sesuai dengan kombinasi filter ini. Coba hapus salah satu filter atau pilih pendidikan yang lebih umum.<br><button id="btn-reset2">Reset filter</button></div>';
     $("btn-reset2").addEventListener("click", resetAll);
   } else {
     renderMore();
@@ -288,11 +362,11 @@ function applyFilter() {
 
 function cardHTML(r) {
   const quals = r[5].map(x => D.pendidikan[x]);
-  const chips = quals.map(qn => '<span class="qchip">' + qn + "</span>").join("");
+  const qchip = qn => '<span class="qchip">' + qn + "</span>";
   const qhtml = quals.length
     ? '<div class="quals"><b>Pendidikan yang diterima:</b><br>' +
-      '<span class="qshort">' + quals.slice(0, 6).map(qn => '<span class="qchip">' + qn + "</span>").join("") + "</span>" +
-      (quals.length > 6 ? '<span class="qfull hidden">' + chips + '</span> <span class="more" data-more>Lihat semua ' + quals.length + ' jurusan</span>' : "")
+      '<span class="qshort">' + quals.slice(0, 6).map(qchip).join("") + "</span>" +
+      (quals.length > 6 ? '<span class="qfull hidden">' + quals.map(qchip).join("") + '</span> <span class="more" data-more>Lihat semua ' + quals.length + ' jurusan</span>' : "")
       + "</div>"
     : "";
   return '<div class="item" data-open=\'' + JSON.stringify(r).replace(/'/g, "&#39;") + '\'><h3>' + D.jabatan[r[0]] + "</h3>" +
@@ -335,29 +409,30 @@ function openModal(r) {
   $("mbg").addEventListener("click", e => { if (e.target.id === "mbg") closeModal(); });
 }
 function closeModal() { $("modal-root").innerHTML = ""; }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
 function resetAll() {
-  $("f-pend").value = ""; $("f-jabatan").value = ""; $("f-instansi").value = "";
+  if (ddPend) ddPend.set("");
+  if (ddJab) ddJab.set("");
+  sel.pend = ""; sel.jab = "";
+  $("f-instansi").value = "";
   $("f-jenis").value = ""; $("f-prov").value = ""; fillKab(); $("f-kab").value = ""; $("f-sort").value = "";
   applyFilter();
 }
 
-function debounce() { clearTimeout(timer); timer = setTimeout(applyFilter, 250); }
-["f-pend", "f-jabatan"].forEach(id => $(id).addEventListener("input", debounce));
 ["f-instansi", "f-jenis", "f-kab", "f-sort"].forEach(id => $(id).addEventListener("change", applyFilter));
 $("f-prov").addEventListener("change", () => { fillKab(); applyFilter(); });
 $("btn-reset").addEventListener("click", resetAll);
 $("loadmore").addEventListener("click", renderMore);
 $("toggle-prog").addEventListener("click", () => {
   const p = $("progress");
-  const open = p.classList.toggle("hidden");
-  $("toggle-prog").textContent = open ? "(tampilkan)" : "(sembunyikan)";
+  const nowHidden = p.classList.toggle("hidden");
+  $("toggle-prog").textContent = nowHidden ? "(tampilkan)" : "(sembunyikan)";
 });
 document.addEventListener("click", e => {
+  if (!e.target.closest(".dd")) document.querySelectorAll(".ddpanel").forEach(p => p.classList.add("hidden"));
   const chip = e.target.closest("[data-pend],[data-prov]");
   if (chip) {
-    if (chip.dataset.pend) $("f-pend").value = chip.dataset.pend;
+    if (chip.dataset.pend && ddPend) { ddPend.set(chip.dataset.pend); }
     if (chip.dataset.prov) { $("f-prov").value = chip.dataset.prov; fillKab(); }
     applyFilter();
     document.querySelector(".resinfo").scrollIntoView({ behavior: "smooth" });
@@ -366,8 +441,8 @@ document.addEventListener("click", e => {
   const clr = e.target.closest("[data-clear]");
   if (clr) {
     const k = clr.dataset.clear;
-    if (k === "pend") $("f-pend").value = "";
-    if (k === "jab") $("f-jabatan").value = "";
+    if (k === "pend" && ddPend) { ddPend.set(""); sel.pend = ""; }
+    if (k === "jab" && ddJab) { ddJab.set(""); sel.jab = ""; }
     if (k === "ins") $("f-instansi").value = "";
     if (k === "prv") { $("f-prov").value = ""; fillKab(); }
     if (k === "kab") $("f-kab").value = "";
@@ -385,6 +460,12 @@ document.addEventListener("click", e => {
   }
   const card = e.target.closest("[data-open]");
   if (card) openModal(JSON.parse(card.dataset.open));
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeModal();
+    document.querySelectorAll(".ddpanel").forEach(p => p.classList.add("hidden"));
+  }
 });
 </script>
 </body>
