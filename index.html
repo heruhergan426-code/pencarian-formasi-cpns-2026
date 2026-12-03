@@ -39,22 +39,27 @@
   label:first-of-type { margin-top: 2px; }
   input[type="text"], select { width: 100%; padding: 12px 13px; border: 1.5px solid #ccd9e6; border-radius: 11px; font-size: 15px; font-family: inherit; background: #fbfdff; color: #1d2b3a; }
   input[type="text"]:focus, select:focus { outline: none; border-color: #0d47a1; background: #fff; box-shadow: 0 0 0 3px rgba(13,71,161,.12); }
-  #q { font-size: 16.5px; padding: 14px 15px; border-radius: 13px; }
+  #f-pend { font-size: 16.5px; padding: 15px; border-radius: 13px; border-color: #0d47a1; border-width: 2px; }
+  .pendlabel { font-size: 14px; color: #0d47a1; margin-top: 2px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
   @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
   .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
   .chip { font-size: 12.5px; font-weight: 600; background: #e8f3f1; color: #00695c; border-radius: 20px; padding: 6px 12px; cursor: pointer; border: 1px solid #bfe3dd; }
   .chip:active { background: #cdeae5; }
+  .fchips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+  .fchip { font-size: 12.5px; font-weight: 600; background: #0d47a1; color: #fff; border-radius: 20px; padding: 6px 8px 6px 12px; display: inline-flex; align-items: center; gap: 7px; }
+  .fchip .x { background: rgba(255,255,255,.25); border-radius: 50%; width: 18px; height: 18px; line-height: 18px; text-align: center; cursor: pointer; font-size: 12px; }
   .btnrow { display: flex; gap: 10px; margin-top: 16px; }
   button { padding: 12px; border: 0; border-radius: 11px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
   .ghost { background: #e8edf3; color: #33475e; flex: 0 0 110px; }
   .primary { background: #0d47a1; color: #fff; flex: 1; }
   .resinfo { font-size: 13.5px; color: #41546a; margin: 2px 2px 12px; font-weight: 500; }
-  .item { background: #fff; border-radius: 16px; padding: 16px 17px; box-shadow: 0 2px 8px rgba(13,71,161,.07); margin-bottom: 11px; }
+  .item { background: #fff; border-radius: 16px; padding: 16px 17px; box-shadow: 0 2px 8px rgba(13,71,161,.07); margin-bottom: 11px; cursor: pointer; }
   .item h3 { font-size: 16px; line-height: 1.4; font-weight: 600; }
   .item .ins { font-size: 13.5px; color: #0d47a1; font-weight: 600; margin-top: 3px; }
   .item .lok { font-size: 13.5px; color: #54687e; margin-top: 4px; }
   .item .lok b { color: #41546a; font-weight: 600; }
+  .item .det { font-size: 12.5px; color: #0d47a1; font-weight: 600; margin-top: 10px; }
   .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .badge { font-size: 12px; background: #eef3fa; color: #274b73; border-radius: 20px; padding: 4px 10px; font-weight: 500; }
   .badge.green { background: #e0f2e9; color: #137333; font-weight: 700; }
@@ -65,7 +70,17 @@
   #loadmore { width: 100%; margin: 4px 0 8px; }
   .hidden { display: none; }
   .empty { text-align: center; color: #60758c; font-size: 14.5px; padding: 26px 10px; background: #fff; border-radius: 16px; }
+  .empty button { margin-top: 14px; background: #0d47a1; color: #fff; padding: 10px 22px; }
   footer { text-align: center; font-size: 12.5px; color: #8296ab; padding: 10px 0 6px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(13,30,50,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  @media (min-width: 640px) { .modal-bg { align-items: center; } }
+  .modal { background: #fff; border-radius: 18px 18px 0 0; max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px; }
+  @media (min-width: 640px) { .modal { border-radius: 18px; } }
+  .modal h3 { font-size: 17px; line-height: 1.4; }
+  .modal .ins { font-size: 14px; color: #0d47a1; font-weight: 600; margin-top: 3px; }
+  .modal .row { font-size: 13.5px; margin-top: 9px; color: #33475e; }
+  .modal .row b { color: #41546a; display: inline-block; min-width: 118px; }
+  .modal .close { float: right; background: #e8edf3; color: #33475e; border-radius: 50%; width: 34px; height: 34px; padding: 0; font-size: 16px; }
 </style>
 </head>
 <body>
@@ -87,48 +102,46 @@
 
   <div class="card">
     <h2>Cari Formasi</h2>
-    <div class="sub">Ketik saja — hasil langsung muncul. Bisa cari nama jabatan, jurusan, kota, atau instansi.</div>
-    <input type="text" id="q" placeholder="cth: agroteknologi, palu, perawat, pranata komputer…">
-    <div class="chips">
-      <span class="chip" data-chip="S-1 AGROTEKNOLOGI">S-1 Agroteknologi</span>
-      <span class="chip" data-chip-prov="Sulawesi Tengah">Sulawesi Tengah</span>
-      <span class="chip" data-chip="Palu">Area Palu</span>
-      <span class="chip" data-chip="Pengadministrasi Perkantoran">Admin Perkantoran</span>
-      <span class="chip" data-chip="Pranata Komputer">Pranata Komputer</span>
-    </div>
+    <div class="sub">Mulai dari pendidikanmu — satu pilihan saja langsung menampilkan semua formasi yang cocok. Filter lain boleh ditambahkan untuk mempersempit hasil.</div>
+    <label class="pendlabel" for="f-pend">Cari berdasarkan pendidikanmu</label>
+    <input type="text" id="f-pend" list="pendlist" placeholder="cth: FARMASI, S-1 PERTANIAN, D-III KEPERAWATAN…" autocomplete="off">
+    <datalist id="pendlist"></datalist>
+    <div class="chips" id="popchips"></div>
     <div class="grid2">
+      <div>
+        <label for="f-jabatan">Pilih Jabatan</label>
+        <input type="text" id="f-jabatan" list="jablist" placeholder="Semua jabatan" autocomplete="off">
+        <datalist id="jablist"></datalist>
+      </div>
       <div>
         <label for="f-instansi">Instansi</label>
         <select id="f-instansi"><option value="">Semua instansi</option></select>
       </div>
       <div>
-        <label for="f-jenis">Jenis Formasi</label>
-        <select id="f-jenis">
-          <option value="">Semua jenis</option>
-          <option>UMUM</option>
-          <option>PENYANDANG DISABILITAS</option>
-          <option>LULUSAN TERBAIK</option>
-          <option>PUTRA/PUTRI PAPUA</option>
-        </select>
+        <label for="f-prov">Pilih Lokasi Formasi — Provinsi</label>
+        <select id="f-prov"><option value="">Seluruh Indonesia</option></select>
       </div>
       <div>
-        <label for="f-pend">Nama Pendidikan</label>
-        <input type="text" id="f-pend" list="pendlist" placeholder="cth: S-1 AGROTEKNOLOGI">
-        <datalist id="pendlist"></datalist>
+        <label for="f-kab">Kabupaten / Kota</label>
+        <select id="f-kab"><option value="">Semua kabupaten/kota</option></select>
       </div>
       <div>
-        <label for="f-prov">Provinsi</label>
-        <select id="f-prov"><option value="">Semua provinsi</option></select>
+        <label for="f-jenis">Pilih Jenis Formasi</label>
+        <select id="f-jenis"><option value="">Semua jenis</option></select>
       </div>
       <div>
         <label for="f-sort">Urutkan</label>
         <select id="f-sort">
-          <option value="">Urutan data</option>
+          <option value="">Paling relevan</option>
           <option value="desc">Kebutuhan terbanyak</option>
           <option value="asc">Kebutuhan terkecil</option>
+          <option value="instansi">Nama instansi A–Z</option>
+          <option value="jabatan">Nama jabatan A–Z</option>
+          <option value="provinsi">Provinsi A–Z</option>
         </select>
       </div>
     </div>
+    <div class="fchips" id="fchips"></div>
     <div class="btnrow">
       <button class="ghost" id="btn-reset">Reset</button>
     </div>
@@ -145,6 +158,7 @@
   <button class="primary hidden" id="loadmore">Muat lebih banyak</button>
   <footer>Sumber data: SSCASN BKN. Dashboard diperbarui berkala mengikuti progres pembacaan formasi.</footer>
 </div>
+<div id="modal-root"></div>
 <script>
 let D = null, filtered = [], shown = 0, timer = null;
 const PAGE = 50;
@@ -152,10 +166,12 @@ const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("id-ID");
 const pct = (a, b) => (b ? Math.round(a / b * 1000) / 10 : 0);
 
-fetch("meta.json").then(r => r.json()).then(m => Promise.all([Array.from({length: m.dictParts}, (_, i) => fetch("dict-" + i + ".json").then(r => r.json())), Array.from({length: m.parts}, (_, i) => fetch("part-" + i + ".json").then(r => r.json()))].reduce((a, b) => a.concat(b), [])).then(ps => { const d = m; d.pendidikan = ps.slice(0, m.dictParts).flat(); d.records = ps.slice(m.dictParts).flat(); return d; })).then(d => {
+fetch("meta.json").then(r => r.json()).then(m => Promise.all([Array.from({length: m.dictParts}, (_, i) => fetch("dict-" + i + ".json").then(r => r.json())), Array.from({length: m.parts}, (_, i) => fetch("part-" + i + ".json").then(r => r.json()))].reduce((a, b) => a.concat(b), [])).then(ps => { const d = m; d.pendidikan = ps.slice(0, m.dictParts).flat(); d.records = ps.slice(m.dictParts).flat(); return d; })).then(init);
+
+function init(d) {
   D = d;
   const p = pct(d.total_formasi, d.total_target);
-  $("subtitle").textContent = "Data per " + d.updated + " — ketik jurusan atau jabatanmu, langsung ketemu formasinya.";
+  $("subtitle").textContent = "Data per " + d.updated + " — ketik jurusanmu, langsung ketemu formasinya.";
   $("st-formasi").textContent = fmt(d.total_formasi);
   $("st-persen").textContent = String(p).replace(".", ",") + "%";
   $("st-kebutuhan").textContent = fmt(d.total_kebutuhan);
@@ -172,98 +188,203 @@ fetch("meta.json").then(r => r.json()).then(m => Promise.all([Array.from({length
   const inst = [...new Set(d.records.map(r => r[1]))].sort();
   $("f-instansi").innerHTML = '<option value="">Semua instansi</option>' + inst.map(i => "<option>" + i + "</option>").join("");
   const prov = [...new Set(d.records.map(r => r[8]).filter(Boolean))].sort();
-  $("f-prov").innerHTML = '<option value="">Semua provinsi</option>' + prov.map(x => "<option>" + x + "</option>").join("");
+  $("f-prov").innerHTML = '<option value="">Seluruh Indonesia</option>' + prov.map(x => "<option>" + x + "</option>").join("");
+  const jen = [...new Set(d.records.map(r => r[3]))].sort();
+  $("f-jenis").innerHTML = '<option value="">Semua jenis</option>' + jen.map(x => "<option>" + x + "</option>").join("");
   $("pendlist").innerHTML = d.pendidikan.map(x => "<option value=\"" + x.replace(/"/g, "&quot;") + "\">").join("");
+  $("jablist").innerHTML = d.jabatan.map(x => "<option value=\"" + x.replace(/"/g, "&quot;") + "\">").join("");
+  fillKab();
+
+  const freq = new Array(d.pendidikan.length).fill(0);
+  d.records.forEach(r => r[5].forEach(q => freq[q]++));
+  const top = freq.map((c, i) => [c, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 7);
+  $("popchips").innerHTML = top.map(x => '<span class="chip" data-pend="' + d.pendidikan[x[1]].replace(/"/g, "&quot;") + '">' + d.pendidikan[x[1]] + "</span>").join("") +
+    '<span class="chip" data-prov="Sulawesi Tengah">Sulawesi Tengah</span>';
+
+  const u = new URLSearchParams(location.search);
+  if (u.get("pendidikan")) $("f-pend").value = u.get("pendidikan");
+  if (u.get("jabatan")) $("f-jabatan").value = u.get("jabatan");
+  if (u.get("instansi")) $("f-instansi").value = u.get("instansi");
+  if (u.get("provinsi")) { $("f-prov").value = u.get("provinsi"); fillKab(); }
+  if (u.get("kabupaten")) $("f-kab").value = u.get("kabupaten");
+  if (u.get("jenis")) $("f-jenis").value = u.get("jenis");
+  if (u.get("urut")) $("f-sort").value = u.get("urut");
 
   applyFilter();
-});
+}
 
-function recSearchText(r) {
-  if (!r._s) r._s = (D.jabatan[r[0]] + " " + r[1] + " " + r[2] + " " + r[8] + " " + r[9] + " " + r[5].map(q => D.pendidikan[q]).join(" ")).toLowerCase();
-  return r._s;
+function fillKab() {
+  const prv = $("f-prov").value;
+  const cur = $("f-kab").value;
+  const kabs = [...new Set(D.records.filter(r => !prv || r[8] === prv).map(r => r[9]).filter(Boolean))].sort();
+  $("f-kab").innerHTML = '<option value="">Semua kabupaten/kota</option>' + kabs.map(x => "<option>" + x + "</option>").join("");
+  if (kabs.includes(cur)) $("f-kab").value = cur;
+}
+
+function activeFilters() {
+  return [
+    { key: "pend", label: "Pendidikan", value: $("f-pend").value.trim() },
+    { key: "jab", label: "Jabatan", value: $("f-jabatan").value.trim() },
+    { key: "ins", label: "Instansi", value: $("f-instansi").value },
+    { key: "prv", label: "Provinsi", value: $("f-prov").value },
+    { key: "kab", label: "Kabupaten/Kota", value: $("f-kab").value },
+    { key: "jen", label: "Jenis", value: $("f-jenis").value }
+  ].filter(f => f.value);
+}
+
+function renderFchips() {
+  const af = activeFilters();
+  $("fchips").innerHTML = af.map(f => '<span class="fchip">' + f.label + ": " + f.value + '<span class="x" data-clear="' + f.key + '">×</span></span>').join("");
+}
+
+function syncURL() {
+  const u = new URLSearchParams();
+  const pen = $("f-pend").value.trim(), jab = $("f-jabatan").value.trim();
+  if (pen) u.set("pendidikan", pen);
+  if (jab) u.set("jabatan", jab);
+  if ($("f-instansi").value) u.set("instansi", $("f-instansi").value);
+  if ($("f-prov").value) u.set("provinsi", $("f-prov").value);
+  if ($("f-kab").value) u.set("kabupaten", $("f-kab").value);
+  if ($("f-jenis").value) u.set("jenis", $("f-jenis").value);
+  if ($("f-sort").value) u.set("urut", $("f-sort").value);
+  history.replaceState(null, "", u.toString() ? "?" + u.toString() : location.pathname);
 }
 
 function applyFilter() {
-  const q = $("q").value.trim().toLowerCase();
+  const pen = $("f-pend").value.trim().toUpperCase();
+  const jab = $("f-jabatan").value.trim().toLowerCase();
   const ins = $("f-instansi").value;
   const jen = $("f-jenis").value;
-  const pen = $("f-pend").value.trim().toUpperCase();
   const prv = $("f-prov").value;
+  const kab = $("f-kab").value;
   filtered = D.records.filter(r => {
+    if (pen && !r[5].some(x => D.pendidikan[x].includes(pen))) return false;
+    if (jab && !D.jabatan[r[0]].toLowerCase().includes(jab)) return false;
     if (ins && r[1] !== ins) return false;
     if (jen && r[3] !== jen) return false;
     if (prv && r[8] !== prv) return false;
-    if (pen && !r[5].some(x => { const n = D.pendidikan[x]; return n === pen || n.includes(pen); })) return false;
-    if (q && !recSearchText(r).includes(q)) return false;
+    if (kab && r[9] !== kab) return false;
     return true;
   });
   const srt = $("f-sort").value;
   if (srt === "desc") filtered.sort((a, b) => b[4] - a[4]);
-  if (srt === "asc") filtered.sort((a, b) => a[4] - b[4]);
+  else if (srt === "asc") filtered.sort((a, b) => a[4] - b[4]);
+  else if (srt === "instansi") filtered.sort((a, b) => a[1].localeCompare(b[1]));
+  else if (srt === "jabatan") filtered.sort((a, b) => D.jabatan[a[0]].localeCompare(D.jabatan[b[0]]));
+  else if (srt === "provinsi") filtered.sort((a, b) => (a[8] || "").localeCompare(b[8] || ""));
   shown = 0;
   $("results").innerHTML = "";
   if (!filtered.length) {
-    $("results").innerHTML = '<div class="empty">Belum ada formasi yang cocok. Coba kata kunci lain, atau datanya mungkin belum terbaca.</div>';
+    $("results").innerHTML = '<div class="empty">Belum ditemukan formasi yang sesuai dengan kombinasi filter ini. Coba hapus salah satu filter atau gunakan kata kunci pendidikan yang lebih umum.<br><button id="btn-reset2">Reset filter</button></div>';
+    $("btn-reset2").addEventListener("click", resetAll);
   } else {
     renderMore();
   }
   const totKeb = filtered.reduce((a, r) => a + r[4], 0);
   $("resinfo").textContent = "Ditemukan " + fmt(filtered.length) + " formasi · total kebutuhan " + fmt(totKeb) + " orang";
+  renderFchips();
+  syncURL();
+}
+
+function cardHTML(r) {
+  const quals = r[5].map(x => D.pendidikan[x]);
+  const chips = quals.map(qn => '<span class="qchip">' + qn + "</span>").join("");
+  const qhtml = quals.length
+    ? '<div class="quals"><b>Pendidikan yang diterima:</b><br>' +
+      '<span class="qshort">' + quals.slice(0, 6).map(qn => '<span class="qchip">' + qn + "</span>").join("") + "</span>" +
+      (quals.length > 6 ? '<span class="qfull hidden">' + chips + '</span> <span class="more" data-more>Lihat semua ' + quals.length + ' jurusan</span>' : "")
+      + "</div>"
+    : "";
+  return '<div class="item" data-open=\'' + JSON.stringify(r).replace(/'/g, "&#39;") + '\'><h3>' + D.jabatan[r[0]] + "</h3>" +
+    '<div class="ins">' + r[1] + "</div>" +
+    (r[2] ? '<div class="lok"><b>Penempatan:</b> ' + r[2] + "</div>" : "") +
+    '<div class="badges">' +
+    '<span class="badge green">Butuh ' + fmt(r[4]) + " orang</span>" +
+    '<span class="badge">' + r[3] + "</span>" +
+    (r[6] ? '<span class="badge">Gaji ' + r[6] + "</span>" : "") +
+    (r[7] ? '<span class="badge">Usia ' + r[7] + "</span>" : "") +
+    (r[8] ? '<span class="badge">' + r[8] + (r[9] ? " · " + r[9] : "") + "</span>" : "") +
+    "</div>" + qhtml + '<div class="det">Ketuk untuk detail lengkap →</div></div>';
 }
 
 function renderMore() {
   const slice = filtered.slice(shown, shown + PAGE);
-  const html = slice.map(r => {
-    const quals = r[5].map(x => D.pendidikan[x]);
-    const chips = quals.map(qn => '<span class="qchip">' + qn + "</span>").join("");
-    const qhtml = quals.length
-      ? '<div class="quals"><b>Pendidikan yang diterima:</b><br>' +
-        '<span class="qshort">' + quals.slice(0, 6).map(qn => '<span class="qchip">' + qn + "</span>").join("") + "</span>" +
-        (quals.length > 6 ? '<span class="qfull hidden">' + chips + '</span> <span class="more" data-more>Lihat semua ' + quals.length + ' jurusan</span>' : "")
-        + "</div>"
-      : "";
-    return '<div class="item"><h3>' + D.jabatan[r[0]] + "</h3>" +
-      '<div class="ins">' + r[1] + "</div>" +
-      (r[2] ? '<div class="lok"><b>Penempatan:</b> ' + r[2] + "</div>" : "") +
-      '<div class="badges">' +
-      '<span class="badge green">Butuh ' + fmt(r[4]) + " orang</span>" +
-      '<span class="badge">' + r[3] + "</span>" +
-      (r[6] ? '<span class="badge">Gaji ' + r[6] + "</span>" : "") +
-      (r[7] ? '<span class="badge">Usia ' + r[7] + "</span>" : "") +
-      (r[8] ? '<span class="badge">' + r[8] + (r[9] ? " · " + r[9] : "") + "</span>" : "") +
-      "</div>" + qhtml + "</div>";
-  }).join("");
-  $("results").insertAdjacentHTML("beforeend", html);
+  $("results").insertAdjacentHTML("beforeend", slice.map(cardHTML).join(""));
   shown += slice.length;
   $("loadmore").classList.toggle("hidden", shown >= filtered.length);
 }
 
-function debounce() { clearTimeout(timer); timer = setTimeout(applyFilter, 220); }
-["q", "f-pend"].forEach(id => $(id).addEventListener("input", debounce));
-["f-instansi", "f-jenis", "f-prov", "f-sort"].forEach(id => $(id).addEventListener("change", applyFilter));
-$("btn-reset").addEventListener("click", () => {
-  $("q").value = ""; $("f-instansi").value = ""; $("f-jenis").value = "";
-  $("f-pend").value = ""; $("f-prov").value = ""; $("f-sort").value = ""; applyFilter();
-});
+function openModal(r) {
+  const quals = r[5].map(x => D.pendidikan[x]);
+  const row = (k, v) => v ? '<div class="row"><b>' + k + "</b>" + v + "</div>" : "";
+  $("modal-root").innerHTML =
+    '<div class="modal-bg" id="mbg"><div class="modal">' +
+    '<button class="close" id="mclose">×</button>' +
+    "<h3>" + D.jabatan[r[0]] + "</h3>" +
+    '<div class="ins">' + r[1] + "</div>" +
+    row("Penempatan", r[2]) +
+    row("Jenis Formasi", r[3]) +
+    row("Kebutuhan", fmt(r[4]) + " orang") +
+    row("Gaji", r[6]) +
+    row("Usia", r[7]) +
+    row("Provinsi", r[8]) +
+    row("Kabupaten/Kota", r[9]) +
+    (quals.length ? '<div class="quals"><b>Pendidikan yang diterima (' + quals.length + '):</b><br>' + quals.map(qn => '<span class="qchip">' + qn + "</span>").join("") + "</div>" : "") +
+    "</div></div>";
+  $("mclose").addEventListener("click", closeModal);
+  $("mbg").addEventListener("click", e => { if (e.target.id === "mbg") closeModal(); });
+}
+function closeModal() { $("modal-root").innerHTML = ""; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+function resetAll() {
+  $("f-pend").value = ""; $("f-jabatan").value = ""; $("f-instansi").value = "";
+  $("f-jenis").value = ""; $("f-prov").value = ""; fillKab(); $("f-kab").value = ""; $("f-sort").value = "";
+  applyFilter();
+}
+
+function debounce() { clearTimeout(timer); timer = setTimeout(applyFilter, 250); }
+["f-pend", "f-jabatan"].forEach(id => $(id).addEventListener("input", debounce));
+["f-instansi", "f-jenis", "f-kab", "f-sort"].forEach(id => $(id).addEventListener("change", applyFilter));
+$("f-prov").addEventListener("change", () => { fillKab(); applyFilter(); });
+$("btn-reset").addEventListener("click", resetAll);
 $("loadmore").addEventListener("click", renderMore);
 $("toggle-prog").addEventListener("click", () => {
   const p = $("progress");
   const open = p.classList.toggle("hidden");
   $("toggle-prog").textContent = open ? "(tampilkan)" : "(sembunyikan)";
 });
-document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
-  if (c.dataset.chip) { $("q").value = c.dataset.chip; }
-  if (c.dataset.chipProv) { $("f-prov").value = c.dataset.chipProv; }
-  applyFilter();
-  window.scrollTo({ top: document.body.scrollHeight * 0.35, behavior: "smooth" });
-}));
 document.addEventListener("click", e => {
+  const chip = e.target.closest("[data-pend],[data-prov]");
+  if (chip) {
+    if (chip.dataset.pend) $("f-pend").value = chip.dataset.pend;
+    if (chip.dataset.prov) { $("f-prov").value = chip.dataset.prov; fillKab(); }
+    applyFilter();
+    document.querySelector(".resinfo").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  const clr = e.target.closest("[data-clear]");
+  if (clr) {
+    const k = clr.dataset.clear;
+    if (k === "pend") $("f-pend").value = "";
+    if (k === "jab") $("f-jabatan").value = "";
+    if (k === "ins") $("f-instansi").value = "";
+    if (k === "prv") { $("f-prov").value = ""; fillKab(); }
+    if (k === "kab") $("f-kab").value = "";
+    if (k === "jen") $("f-jenis").value = "";
+    applyFilter();
+    return;
+  }
   if (e.target.matches("[data-more]")) {
+    e.stopPropagation();
     const item = e.target.closest(".quals");
     item.querySelector(".qshort").classList.add("hidden");
     item.querySelector(".qfull").classList.remove("hidden");
     e.target.remove();
+    return;
   }
+  const card = e.target.closest("[data-open]");
+  if (card) openModal(JSON.parse(card.dataset.open));
 });
 </script>
 </body>
