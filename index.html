@@ -117,7 +117,7 @@
 
   <div class="card">
     <h2>Cari Formasi</h2>
-    <div class="sub">Cukup klik dan pilih — tidak perlu mengetik. Mulai dari pendidikanmu, satu pilihan saja langsung menampilkan semua formasi yang cocok. Filter lain boleh ditambahkan untuk mempersempit hasil.</div>
+    <div class="sub">Cukup klik dan pilih — tidak perlu mengetik. Pilihan di setiap filter otomatis menyesuaikan dengan pilihan lainnya, jadi pilihan yang tidak ada datanya tidak akan muncul dan hasil akhirnya selalu ada.</div>
     <label class="pendlabel">Cari berdasarkan pendidikanmu</label>
     <div class="dd" id="dd-pend">
       <button type="button" class="ddbtn big" id="dd-pend-btn"><span class="val" id="dd-pend-val">Semua pendidikan</span><span class="arr">▾</span></button>
@@ -198,9 +198,10 @@ function makeDropdown(prefix, options, allLabel, onPick) {
   const btn = $(prefix + "-btn"), val = $(prefix + "-val"), panel = $(prefix + "-panel"),
         search = $(prefix + "-search"), list = $(prefix + "-list");
   let current = "";
+  let opts = options;
   function render() {
     const q = search.value.trim().toUpperCase();
-    const match = q ? options.filter(o => o.text.toUpperCase().includes(q)) : options;
+    const match = q ? opts.filter(o => o.text.toUpperCase().includes(q)) : opts;
     const slice = match.slice(0, MAXLIST);
     let html = '<div class="dditem clear" data-v="">' + allLabel + "</div>";
     html += slice.map(o => '<div class="dditem' + (o.text === current ? " sel" : "") + '" data-v="' + o.text.replace(/"/g, "&quot;") + '"><span>' + o.text + '</span><span class="cnt">' + fmt(o.count) + " formasi</span></div>").join("");
@@ -233,7 +234,12 @@ function makeDropdown(prefix, options, allLabel, onPick) {
     btn.classList.toggle("has", !!v);
     search.value = "";
   }
-  return { set, get: () => current, close };
+  function setOptions(newOpts) {
+    opts = newOpts;
+    if (current && !opts.some(o => o.text === current)) set("");
+    if (!panel.classList.contains("hidden")) render();
+  }
+  return { set, get: () => current, close, setOptions };
 }
 
 let ddPend = null, ddJab = null;
@@ -321,9 +327,55 @@ function syncURL() {
   history.replaceState(null, "", u.toString() ? "?" + u.toString() : location.pathname);
 }
 
+function matchesExcept(r, except) {
+  const penIdx = sel.pend ? D.pendidikan.indexOf(sel.pend) : -1;
+  const jabIdx = sel.jab ? D.jabatan.indexOf(sel.jab) : -1;
+  const ins = $("f-instansi").value, jen = $("f-jenis").value,
+        prv = $("f-prov").value, kab = $("f-kab").value;
+  if (except !== "pend" && penIdx >= 0 && !r[5].includes(penIdx)) return false;
+  if (except !== "jab" && jabIdx >= 0 && r[0] !== jabIdx) return false;
+  if (except !== "ins" && ins && r[1] !== ins) return false;
+  if (except !== "jen" && jen && r[3] !== jen) return false;
+  if (except !== "prv" && prv && r[8] !== prv) return false;
+  if (except !== "kab" && kab && r[9] !== kab) return false;
+  return true;
+}
+
+function facetCounts(dim, keyFn) {
+  const map = new Map();
+  D.records.forEach(r => {
+    if (!matchesExcept(r, dim)) return;
+    keyFn(r).forEach(k => { if (k !== "" && k != null) map.set(k, (map.get(k) || 0) + 1); });
+  });
+  return map;
+}
+
+function rebuildSelect(el, map, allLabel, sortAlpha) {
+  const cur = el.value;
+  let keys = [...map.keys()];
+  keys.sort(sortAlpha ? (a, b) => a.localeCompare(b) : (a, b) => map.get(b) - map.get(a) || a.localeCompare(b));
+  el.innerHTML = '<option value="">' + allLabel + "</option>" + keys.map(k => '<option value="' + k.replace(/"/g, "&quot;") + '">' + k + " (" + fmt(map.get(k)) + ")</option>").join("");
+  if (cur && map.has(cur)) el.value = cur; else el.value = "";
+}
+
+function refreshOptions() {
+  if (!ddPend || !ddJab) return;
+  const pMap = facetCounts("pend", r => r[5].map(q => D.pendidikan[q]));
+  ddPend.setOptions([...pMap.entries()].map(([text, count]) => ({ text, count })).sort((a, b) => b.count - a.count || a.text.localeCompare(b.text)));
+  sel.pend = ddPend.get();
+  const jMap = facetCounts("jab", r => [D.jabatan[r[0]]]);
+  ddJab.setOptions([...jMap.entries()].map(([text, count]) => ({ text, count })).sort((a, b) => b.count - a.count || a.text.localeCompare(b.text)));
+  sel.jab = ddJab.get();
+  rebuildSelect($("f-instansi"), facetCounts("ins", r => [r[1]]), "Semua instansi", true);
+  rebuildSelect($("f-prov"), facetCounts("prv", r => [r[8]]), "Seluruh Indonesia", true);
+  rebuildSelect($("f-kab"), facetCounts("kab", r => [r[9]]), "Semua kabupaten/kota", true);
+  rebuildSelect($("f-jenis"), facetCounts("jen", r => [r[3]]), "Semua jenis", true);
+}
+
 function applyFilter() {
   if (ddPend) sel.pend = ddPend.get();
   if (ddJab) sel.jab = ddJab.get();
+  refreshOptions();
   const pen = sel.pend, jab = sel.jab;
   const ins = $("f-instansi").value;
   const jen = $("f-jenis").value;
